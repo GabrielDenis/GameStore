@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  products:
+    build: ./services/products
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./services/products:/app
+    enviroment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
