@@ -13,12 +13,12 @@ def health_check():
     return {"service": "CartService", "status": "online"}
 
 @app.post("/cart/{user_id}")
-def add_to_cart(user_id: int, game_title: str, prince: float):
+def add_to_cart(user_id: int, game_title: str, price: float):
     cart_key = f"cart:{user_id}"
 
     item = json.dumps({"title": game_title, "price": price})
 
-    r.push(cart_key, item)
+    r.rpush(cart_key, item)
 
     return {"message": "Added to cart", "cart_size": r.llen(cart_key)}
 
@@ -36,6 +36,6 @@ def view_cart(user_id: int):
 
 @app.delete("/cart/{user_id}")
 def clear_cart(user_id: int):
-    cart_key = f"cart:{user:id}"
+    cart_key = f"cart:{user_id}"
     r.delete(cart_key)
     return {"message": "Cart cleaned"}
