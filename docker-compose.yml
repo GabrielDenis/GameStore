@@ -46,5 +46,18 @@ services:
     depends_on:
       - redis
 
+  orders:
+    build: ./services/orders
+    ports:
+      - "8004:8000"
+    volumes:
+      - ./services/orders:/app
+    environment:
+      - DATABASE_URL=postgresql://user:password@db/gamestore
+      - PRODUCT_SERVICE_URL=http://products:8000
+    depends_on:
+      - db
+      - products
+
 volumes:
   postgres_data:
