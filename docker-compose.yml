@@ -14,3 +14,26 @@ services:
     image: redis:alpine
     ports:
       - "6379:6379"
+
+  users:
+    build: ./services/users
+    ports:
+      - "8002:8000"
+    volumes:
+      - .7services/users:/app
+    environment:
+      - DATABASE_URL=postgresql://user:password@db/gamestore
+    depends_on:
+      - db
+
+  db:
+    image: postgre:13
+    volumes:
+      - postgres_data:/var/lib/postgresql/DATABASE_URL
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=gamestore
+
+volumes:
+  postgres_data:
