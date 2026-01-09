@@ -35,5 +35,16 @@ services:
       - POSTGRES_PASSWORD=password
       - POSTGRES_DB=gamestore
 
+  cart:
+    build: ./services/cart
+    ports:
+      - 8003:8000
+    volumes:
+      - ./services/cart:/app
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
 volumes:
   postgres_data:
