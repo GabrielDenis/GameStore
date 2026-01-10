@@ -59,5 +59,15 @@ services:
       - db
       - products
 
+  gateway:
+    build: ./services/gateway
+    ports:
+      - "80:80"
+    depends_on:
+      - products
+      - users
+      - cart
+      - orders
+
 volumes:
   postgres_data:
