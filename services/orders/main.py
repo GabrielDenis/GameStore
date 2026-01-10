@@ -21,11 +21,11 @@ def get_db():
 def create_order(order_data: schemas.OrderCreate, db: Session = Depends(get_db)):
     user_id = order_data.user_id
 
-    cart_response = request.get(f"{CART_SERVICE_URL}/cart/{user_id}")
+    cart_response = requests.get(f"{CART_SERVICE_URL}/cart/{user_id}")
     if cart_response.status_code != 200:
         raise HTTPException(status_code=400, detail="Could not retrieve cart")
 
-    cart_data = response.json()
+    cart_data = cart_response.json()
     items = cart_data.get("items", [])
     total_price = cart_data.get("total", 0.0)
 
@@ -39,7 +39,7 @@ def create_order(order_data: schemas.OrderCreate, db: Session = Depends(get_db))
 
     for item in items:
         db_item = models.OrderItem(
-            order_id=db.order_id,
+            order_id=db_order.id,
             product_title=item["title"],
             price=item["price"],
             quantity=1

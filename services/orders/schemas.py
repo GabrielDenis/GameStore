@@ -19,7 +19,7 @@ class OrderSchema(BaseModel):
     items: List[OrderItemSchema] = []
 
     class Config:
-        from_attributes: True
+        from_attributes = True
 
 class OrderCreate(BaseModel):
     user_id: int
