@@ -1,0 +1,54 @@
+from fastapi import FastAPI, HTTPException, Depends
+from sqlalchemy.orm import Session
+import requests
+import json
+import models, schemas, database
+
+models.Base.metadata.create_all(bind=database.engine)
+
+app = FastAPI()
+
+CART_SERVICE_URL = "http://cart:8000"
+
+def get_db():
+    db = database.SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@app.post("/orders", response_model=schemas.OrderSchema)
+def create_order(order_data: schemas.OrderCreate, db: Session = Depends(get_db)):
+    user_id = order_data.user_id
+
+    cart_response = request.get(f"{CART_SERVICE_URL}/cart/{user_id}")
+    if cart_response.status_code != 200:
+        raise HTTPException(status_code=400, detail="Could not retrieve cart")
+
+    cart_data = response.json()
+    items = cart_data.get("items", [])
+    total_price = cart_data.get("total", 0.0)
+
+    if not items:
+        raise HTTPException(status_code=400, detail="Cart is empty")
+
+    db_order = models.Order(user_id=user_id, total_price=total_price)
+    db.add(db_order)
+    db.commit()
+    db.refresh(db_order)
+
+    for item in items:
+        db_item = models.OrderItem(
+            order_id=db.order_id,
+            product_title=item["title"],
+            price=item["price"],
+            quantity=1
+        )
+        db.add(db_item)
+
+    db.commit()
+    db.refresh(db_order)
+
+    requests.delete(f"{CART_SERVICE_URL}/cart/{user_id}")
+    
+    return db_order

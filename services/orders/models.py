@@ -12,4 +12,13 @@ class Order(Base):
     status = Column(String, default="completed")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
-    items = relationship("Order", back_populates="Items")
+    items = relationship("OrderItem", back_populates="order")
+
+class OrderItem(Base):
+    id = Column(Integer, primary_key=True, index=True)
+    order_id = Column(Integer, ForeignKey("orders.id"))
+    product_title = Column(String)
+    price = Column(Float)
+    quantity = Column(Integer, default=1)
+
+    order = relationship("Order", back_populates="items")
