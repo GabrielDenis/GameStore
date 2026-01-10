@@ -69,5 +69,23 @@ services:
       - cart
       - orders
 
+  stripe-mock:
+    image: stripe/stripe-mock:latest
+    ports:
+      - "12111:12111"
+      - "12112:12112"
+
+  payment:
+    build: ./services/payments
+    ports:
+      - "8005:8000"
+    volumes:
+      - ./services/payments:/app
+    environment:
+      - STRIPE_API_KEY=sk_test_123
+      - STRIPE_API_BASE=http://stripe-mock:12111
+    depends_on:
+      - stripe-mock
+
 volumes:
   postgres_data:
