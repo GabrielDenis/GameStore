@@ -9,6 +9,7 @@ models.Base.metadata.create_all(bind=database.engine)
 app = FastAPI()
 
 CART_SERVICE_URL = "http://cart:8000"
+PAYMENT_SERVICE_URL = "http://payment:8000" 
 
 def get_db():
     db = database.SessionLocal()
@@ -31,6 +32,18 @@ def create_order(order_data: schemas.OrderCreate, db: Session = Depends(get_db))
 
     if not items:
         raise HTTPException(status_code=400, detail="Cart is empty")
+
+    payment_payload = {
+        "order_id": user_id,
+        "amount": total_price,
+        "currency": "usd",
+        "token": "tok_visa"
+    }
+
+    payment_response = requests.post(f"{PAYMENT_SERVICE_URL}/pay", json=payment_payload)
+
+    if payment_response.status_code != 200:
+        raise HTTPException(status_code=400, detail="Payment Failed: " + payment_response.text)
 
     db_order = models.Order(user_id=user_id, total_price=total_price)
     db.add(db_order)

@@ -55,9 +55,11 @@ services:
     environment:
       - DATABASE_URL=postgresql://user:password@db/gamestore
       - PRODUCT_SERVICE_URL=http://products:8000
+      - PAYMENT_SERVICE_URL=http://payment:8000
     depends_on:
       - db
       - products
+      - payment
 
   gateway:
     build: ./services/gateway
