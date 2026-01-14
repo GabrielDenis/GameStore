@@ -8,8 +8,11 @@ models.Base.metadata.create_all(bind=database.engine)
 
 app = FastAPI()
 
-CART_SERVICE_URL = "http://cart:8000"
-PAYMENT_SERVICE_URL = "http://payment:8000" 
+import os
+
+CART_SERVICE_URL = os.getenv("CART_SERVICE_URL", "http://cart:8000")
+PAYMENT_SERVICE_URL = os.getenv("PAYMENT_SERVICE_URL", "http://payment:8000")
+NOTIFICATION_SERVICE_URL = os.getenv("NOTIFICATION_SERVICE_URL", "http://notifications:8000") 
 
 def get_db():
     db = database.SessionLocal()
