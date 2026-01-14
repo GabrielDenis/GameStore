@@ -89,5 +89,15 @@ services:
     depends_on:
       - stripe-mock
 
+  notifications:
+    build: ./services/notifications
+    ports:
+      - "8006:8000"
+    volumes:
+      - ./services/notifications:/app
+    environment:
+      - SENDGRID_API_KEY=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
+      - SENDER_EMAIL=gabrielemidenis@gmail.com
+
 volumes:
   postgres_data:
