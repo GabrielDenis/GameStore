@@ -3,3 +3,6 @@ uvicorn
 sqlalchemy
 psycopg2-binary
 requests
+pytest
+requests-mock
+httpx

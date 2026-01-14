@@ -66,11 +66,11 @@ def create_order(order_data: schemas.OrderCreate, db: Session = Depends(get_db))
     db.refresh(db_order)
 
     try:
-        request.post(
-            f"{NOTIFICATION_SERVICE_URL}/send-email",
+        requests.post(
+            f"{NOTIFICATION_SERVICE_URL}/send-email", 
             json={
-                "email": "gabrielemidenis@gmail.com",
-                "message": f"Order #{db.order_id} Confirmed. Total: ${total_price}"
+                "email": order_data.email, 
+                "message": f"Order #{db_order.id} Confirmed! Total: ${total_price}"
             }
         )
     except Exception as e:

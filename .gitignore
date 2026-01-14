@@ -1,13 +1,17 @@
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
-venv/
+*.pyc
 .env
-# MacOS / Windows / Editor junk
+.venv/
+env/
+venv/
+node_modules/
+dist/
+build/
 .DS_Store
-Thumbs.db
-.vscode/
 .idea/
-# Docker
-.docker/
+.vscode/
+*.log
+coverage.xml
+.pytest_cache/
+frontend/dist/
+postgres_data/

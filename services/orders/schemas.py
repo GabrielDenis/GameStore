@@ -23,3 +23,4 @@ class OrderSchema(BaseModel):
 
 class OrderCreate(BaseModel):
     user_id: int
+    email: str = "gabrielemidenis@gmail.com"
