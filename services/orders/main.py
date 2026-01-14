@@ -8,8 +8,11 @@ models.Base.metadata.create_all(bind=database.engine)
 
 app = FastAPI()
 
-CART_SERVICE_URL = "http://cart:8000"
-PAYMENT_SERVICE_URL = "http://payment:8000" 
+import os
+
+CART_SERVICE_URL = os.getenv("CART_SERVICE_URL", "http://cart:8000")
+PAYMENT_SERVICE_URL = os.getenv("PAYMENT_SERVICE_URL", "http://payment:8000")
+NOTIFICATION_SERVICE_URL = os.getenv("NOTIFICATION_SERVICE_URL", "http://notifications:8000") 
 
 def get_db():
     db = database.SessionLocal()
@@ -61,6 +64,17 @@ def create_order(order_data: schemas.OrderCreate, db: Session = Depends(get_db))
 
     db.commit()
     db.refresh(db_order)
+
+    try:
+        requests.post(
+            f"{NOTIFICATION_SERVICE_URL}/send-email", 
+            json={
+                "email": order_data.email, 
+                "message": f"Order #{db_order.id} Confirmed! Total: ${total_price}"
+            }
+        )
+    except Exception as e:
+        print(f"Failed to send notification: {e}")
 
     requests.delete(f"{CART_SERVICE_URL}/cart/{user_id}")
     

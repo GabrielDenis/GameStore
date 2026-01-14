@@ -6,7 +6,7 @@ services:
     volumes:
       - ./services/products:/app
     environment:
-      - REDIS_HOST=redis
+      - REDIS_HOST=${REDIS_HOST}
     depends_on:
       - redis
 
@@ -22,7 +22,7 @@ services:
     volumes:
       - ./services/users:/app
     environment:
-      - DATABASE_URL=postgresql://user:password@db/gamestore
+      - DATABASE_URL=${DATABASE_URL}
     depends_on:
       - db
 
@@ -31,9 +31,9 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     environment:
-      - POSTGRES_USER=user
-      - POSTGRES_PASSWORD=password
-      - POSTGRES_DB=gamestore
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
 
   cart:
     build: ./services/cart
@@ -42,7 +42,7 @@ services:
     volumes:
       - ./services/cart:/app
     environment:
-      - REDIS_HOST=redis
+      - REDIS_HOST=${REDIS_HOST}
     depends_on:
       - redis
 
@@ -53,9 +53,10 @@ services:
     volumes:
       - ./services/orders:/app
     environment:
-      - DATABASE_URL=postgresql://user:password@db/gamestore
-      - PRODUCT_SERVICE_URL=http://products:8000
-      - PAYMENT_SERVICE_URL=http://payment:8000
+      - DATABASE_URL=${DATABASE_URL}
+      - PRODUCT_SERVICE_URL=${PRODUCT_SERVICE_URL}
+      - PAYMENT_SERVICE_URL=${PAYMENT_SERVICE_URL}
+      - NOTIFICATION_SERVICE_URL=${NOTIFICATION_SERVICE_URL}
     depends_on:
       - db
       - products
@@ -84,10 +85,20 @@ services:
     volumes:
       - ./services/payments:/app
     environment:
-      - STRIPE_API_KEY=sk_test_123
-      - STRIPE_API_BASE=http://stripe-mock:12111
+      - STRIPE_API_KEY=${STRIPE_API_KEY}
+      - STRIPE_API_BASE=${STRIPE_API_BASE}
     depends_on:
       - stripe-mock
+
+  notifications:
+    build: ./services/notifications
+    ports:
+      - "8006:8000"
+    volumes:
+      - ./services/notifications:/app
+    environment:
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - SENDER_EMAIL=${SENDER_EMAIL}
 
 volumes:
   postgres_data:
