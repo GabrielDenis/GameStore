@@ -65,6 +65,17 @@ def create_order(order_data: schemas.OrderCreate, db: Session = Depends(get_db))
     db.commit()
     db.refresh(db_order)
 
+    try:
+        request.post(
+            f"{NOTIFICATION_SERVICE_URL}/send-email",
+            json={
+                "email": "gabrielemidenis@gmail.com",
+                "message": f"Order #{db.order_id} Confirmed. Total: ${total_price}"
+            }
+        )
+    except Exception as e:
+        print(f"Failed to send notification: {e}")
+
     requests.delete(f"{CART_SERVICE_URL}/cart/{user_id}")
     
     return db_order

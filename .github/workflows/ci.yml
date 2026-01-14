@@ -1,0 +1,32 @@
+name: GameStore CI
+
+on:
+  push:
+    branches: [ "master", "feature/*" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+
+    - name: Login to DockerHub (Optional - Skipped for now)
+      # Simulating login if we wanted to push images
+      run: echo "Not logging in yet"
+
+    - name: Build Services (Test Build)
+      run: |
+        # Create a dummy .env file for the build
+        echo "SENDGRID_API_KEY=dummy" > .env
+        echo "SENDER_EMAIL=test@example.com" >> .env
+        echo "DATABASE_URL=postgresql://user:pass@db/db" >> .env
+        
+        # Build all services to verify Dockerfiles are correct
+        docker-compose build
